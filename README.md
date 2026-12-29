@@ -1,48 +1,28 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="Bank Statement to Table: an Agent Skill that converts a bank statement PDF to Excel or CSV and verifies it against the running balance" src="assets/hero-dark.svg" width="100%">
-  </picture>
-</p>
+<p><a href="#install"><picture><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Bank PDF in, table out. A paper bank statement on the left becomes a spreadsheet on the right, and the final balance matches: 2,103.11."></picture></a></p>
 
-<h1 align="center">Bank Statement to Table</h1>
+# Bank statement PDF to CSV, checked against the balance
 
-<p align="center"><b>Convert a bank statement PDF into a spreadsheet and then prove the extraction is correct against the statement's own running balance. European and Anglo number formats, multi-line descriptions, scans. Entirely offline.</b></p>
+Your AI agent reads the PDF from the bank and writes a table you can open in Excel. Then it adds up every movement and compares the result with the balance on the statement, so you know nothing is missing. The script runs on your computer and sends nothing anywhere.
 
-<p align="center">
-<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-2ea44f.svg"></a>
-  <img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white">
-  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-6E56CF">
-  <img alt="No network calls" src="https://img.shields.io/badge/network-never-8f9bb8">
-  <img alt="50 tests" src="https://img.shields.io/badge/tests-50%20passing-2ea44f">
-</p>
+<p><picture><source media="(max-width: 767px)" srcset=".github/steps-phone.webp"><img src=".github/steps.webp" width="100%" alt="Three steps: Give it the PDF from the bank. Every transaction becomes a table row. The balance proves that nothing is missing."></picture></p>
 
-<p align="center">
-  <code>npx skills add Hiberius/bank-statement-to-table</code>
-</p>
+```bash
+npx skills add Hiberius/bank-statement-to-table
+```
 
-<p align="center">
-  <sub>Works with Claude Code, Claude Desktop, Codex, Cursor, Windsurf, OpenClaw and
-  anything else that reads a <code>SKILL.md</code>.</sub>
-</p>
+Works with Claude Code, Claude Desktop, Codex, Cursor and any agent that reads a `SKILL.md`. Python 3.8 or later, no Python packages to install (`pdftotext` reads the PDF), no network calls, 49 tests, MIT.
 
----
+## How you know the table is right
 
-
-## Anyone can extract. The question is whether it is right
-
-Every running balance equals the previous balance plus the movement. That is not a
-convention, it is what a balance is. So a parse either reproduces the chain from the
-opening balance to the closing balance, or it is wrong and the chain says which row.
+Every running balance equals the previous balance plus the movement. So a parse either reproduces the chain from the
+opening balance to the closing balance, or it is wrong and you know it before you use it.
 
 ```
 balance[i] == balance[i-1] + amount[i]      every row
 opening + sum(amounts) == closing           the whole statement
 ```
 
-**Never hand over an extraction that has not passed both.** Extraction is guessing.
-Verification is knowing.
+**Never hand over a table that has not passed both.**
 
 ## What it does
 
@@ -52,22 +32,14 @@ Verification is knowing.
 | `parse` | Transactions with date, value date, description, amount and balance, from `pdftotext -layout` output |
 | `verify` | The chain row by row and the totals for the file, with the difference explained on the row it names |
 
-
 ## How it works inside
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/diagram-light.svg">
-    <img alt="How bank statement extraction works: two document-level decisions, line classification, then verification against the balance chain" src="assets/diagram-dark.svg" width="100%">
-  </picture>
-</p>
-
+<p><picture><source media="(max-width: 767px)" srcset=".github/how-phone.webp"><img src=".github/how.webp" width="100%" alt="Two decisions per document, then a proof per row: statement pdf, detect, layout text, classify lines, transactions, verify, verified, or the row"></picture></p>
 
 ## The proof
 
 ```bash
-pdftotext -layout statement.pdf - > statement.txt
+cp templates/statement.example.txt statement.txt   # yours: pdftotext -layout statement.pdf statement.txt
 python3 scripts/statement.py parse  statement.txt --out rows.csv
 python3 scripts/statement.py verify rows.csv --opening 1240.55 --closing 2103.11
 ```
@@ -84,15 +56,13 @@ difference          0.00
 VERIFIED: the parse reproduces the statement exactly.
 ```
 
-Change one digit and:
+Read -82.40 as -8.24 and:
 
 ```
 NOT VERIFIED: the parse does not reproduce the statement.
 
   break at row 1, 2026-06-03  PAGAMENTO POS SUPERMERCATO
     2740.55 -8.24 should give 2732.31, the statement says 2658.15 (off by -74.16)
-    hint: the difference equals the amount on 2026-06-05: that row is probably
-          duplicated or missing
 ```
 
 ## Two decisions made once, never per row
@@ -123,51 +93,49 @@ decimal separator      comma (1.234,56)
 - **Value date separate from booking date**, kept, because you cannot recover it later.
 - **Scans.** `detect` tells you there is no text layer instead of returning an empty table.
 
-## Your statement never leaves your machine
+## Where your statement goes
 
-No network calls, no telemetry, no dependencies, by design. A statement carries the
-account holder, the IBAN, the balance and a complete map of a person's life by
-counterparty.
+The script makes no network calls and has no telemetry. A statement carries the account
+holder, the IBAN, the balance and every shop you pay, so know this too: if you let a cloud
+agent read the file, that text goes to the agent's provider, like anything else you show it.
+Run the three commands yourself and it goes nowhere.
 
+## Install
 
-## Documentation
+One skill:
 
-- [`SKILL.md`](SKILL.md) — the skill itself, what the agent reads
-- [`references/extraction.md`](references/extraction.md) — text layer against scan, why -layout, column clustering, year boundaries, Italian vocabulary
-- [`references/verification.md`](references/verification.md) — the two checks, difference signatures, tolerance, what to record, privacy
+```bash
+npx skills add Hiberius/bank-statement-to-table
+```
 
-
-## Related skills
-
-- **[invisible-text-forensics](https://github.com/Hiberius/invisible-text-forensics)** — the other skill built on proving a document is what it looks like
-- **[lead-delivery-reconciliation](https://github.com/Hiberius/lead-delivery-reconciliation)** — the same discipline applied to money owed rather than money moved
-- **[always-on-agent](https://github.com/Hiberius/always-on-agent)** — handling private documents on your own machine
-
-All ten in one install:
+Or all ten, from inside Claude Code:
 
 ```
 /plugin marketplace add Hiberius/hiberius-skills
 ```
 
+## Documentation
 
-## Work with me
+- [`SKILL.md`](SKILL.md): the skill itself, what the agent reads
+- [`references/extraction.md`](references/extraction.md): text layer against scan, why -layout, column clustering, year boundaries, Italian vocabulary
+- [`references/verification.md`](references/verification.md): the two checks, difference signatures, tolerance, what to record, privacy
 
-I build the systems these skills came out of: performance marketing infrastructure,
-lead pipelines, ad account tooling, internal automation, and products on the Cloudflare
-edge stack. If you need something like this built properly, I take on freelance and
-contract work.
+## Related skills
 
-**[Christian Calabro — github.com/Hiberius](https://github.com/Hiberius)**
+- **[invisible-text-forensics](https://github.com/Hiberius/invisible-text-forensics)**: the other skill built on proving a document is what it looks like
+- **[lead-delivery-reconciliation](https://github.com/Hiberius/lead-delivery-reconciliation)**: the same discipline applied to money owed rather than money moved
+- **[always-on-agent](https://github.com/Hiberius/always-on-agent)**: handling private documents on your own machine
 
-Performance marketing · media buying · TypeScript · Cloudflare Workers · Next.js · Python
+## Who makes this
 
----
+[Generation L](https://generationl.agency/?utm_source=github&utm_campaign=bank-statement-to-table) is a lead generation agency in València, run by Christian Calabrò, in design and marketing since 2009. We draw the ads, build the pages and write the code. We write software for the boring parts of a business too.
+
+**[Get a proposal](https://generationl.agency/get-a-proposal?utm_source=github&utm_campaign=bank-statement-to-table)** or write to [christian@generationl.agency](mailto:christian@generationl.agency). Christian answers.
 
 ## Contributing
 
-Issues and pull requests welcome. The rule for a change to the skill itself: it has to
-be something you learned by getting it wrong once, not something you read in the docs.
+Issues and pull requests are welcome.
 
 ## License
 
-MIT. No network calls, no telemetry, no dependencies.
+MIT.
