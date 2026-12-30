@@ -1,4 +1,4 @@
-<p><a href="#install"><picture><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Bank PDF in, table out. A paper bank statement on the left becomes a spreadsheet on the right, and the final balance matches: 2,103.11."></picture></a></p>
+<p><a href="#install"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset=".github/cover-still-phone.webp"><source media="(prefers-reduced-motion: reduce)" srcset=".github/cover-still.webp"><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Bank PDF in, table out. A paper bank statement on the left becomes a spreadsheet on the right, and the final balance matches: 2,103.11."></picture></a></p>
 
 # Bank statement PDF to CSV, checked against the balance
 
